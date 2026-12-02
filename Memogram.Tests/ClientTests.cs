@@ -45,7 +45,7 @@ public class ClientTests
         var result = await client.CreateAttachmentAsync("token", "file.txt", "text/plain", content, memoName: "memos/1");
 
         Assert.Equal("attachments/1", result.Name);
-        Assert.Equal("/api/v1/attachments", handler.Request?.RequestUri?.AbsolutePath);
+        Assert.Equal("/api/attachments", handler.Request?.RequestUri?.AbsolutePath);
 
         var body = Encoding.UTF8.GetString(handler.Body!);
         using var doc = JsonDocument.Parse(body);
@@ -97,6 +97,55 @@ public class ClientTests
             client.CreateAttachmentAsync("token", "file.txt", "text/plain", content, memoName: "memos/1"));
 
         Assert.Equal(1, attempts);
+    }
+
+    [Fact]
+    public async Task CreateMemoAsync_PostsToApiMemosPath()
+    {
+        var handler = new RecordingHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                "{\"name\":\"memos/1\",\"content\":\"hello\",\"visibility\":\"PRIVATE\",\"pinned\":false}",
+                Encoding.UTF8,
+                "application/json"),
+        }));
+
+        using var httpClient = new HttpClient(handler);
+        var client = new MemosClient("http://localhost:1234", httpClient, NullLogger<MemosClient>.Instance);
+
+        await client.CreateMemoAsync("token", "hello");
+
+        Assert.Equal("/api/memos", handler.Request?.RequestUri?.AbsolutePath);
+        Assert.Equal(HttpMethod.Post, handler.Request?.Method);
+    }
+
+    [Fact]
+    public async Task UpdateMemoAsync_SendsUpdateMaskQueryAndMemoBody()
+    {
+        var handler = new RecordingHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                "{\"name\":\"memos/1\",\"content\":\"updated\",\"visibility\":\"PRIVATE\",\"pinned\":false}",
+                Encoding.UTF8,
+                "application/json"),
+        }));
+
+        using var httpClient = new HttpClient(handler);
+        var client = new MemosClient("http://localhost:1234", httpClient, NullLogger<MemosClient>.Instance);
+
+        var memo = new Memo { Name = "memos/1", Content = "updated", Visibility = "PRIVATE", Pinned = false };
+        await client.UpdateMemoAsync("token", memo);
+
+        Assert.Equal("/api/memos/1", handler.Request?.RequestUri?.AbsolutePath);
+        Assert.Equal(HttpMethod.Patch, handler.Request?.Method);
+        Assert.Equal("?updateMask=content,visibility,pinned", handler.Request?.RequestUri?.Query);
+
+        using var doc = JsonDocument.Parse(handler.Body!);
+        var root = doc.RootElement;
+        Assert.Equal("updated", root.GetProperty("content").GetString());
+        Assert.Equal("PRIVATE", root.GetProperty("visibility").GetString());
+        Assert.False(root.GetProperty("pinned").GetBoolean());
+        Assert.False(root.TryGetProperty("memo", out _));
     }
 
     [Fact]

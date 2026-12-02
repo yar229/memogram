@@ -71,14 +71,14 @@ public class MemosClient
 
     public async Task<InstanceProfile> GetInstanceProfileAsync(CancellationToken ct = default)
     {
-        using var response = await RetryAsync(ct2 => _httpClient.GetAsync(Url("/api/v1/instance/profile"), ct2), ct);
+        using var response = await RetryAsync(ct2 => _httpClient.GetAsync(Url("/api/instance/profile"), ct2), ct);
         await ThrowIfNotSuccessAsync(response, ct);
         return (await response.Content.ReadFromJsonAsync<InstanceProfile>(cancellationToken: ct))!;
     }
 
     public async Task<User> GetCurrentUserAsync(string accessToken, CancellationToken ct = default)
     {
-        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Get, Url("/api/v1/auth/me"), accessToken, ct2), ct);
+        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Get, Url("/api/auth/me"), accessToken, ct2), ct);
         await ThrowIfNotSuccessAsync(response, ct);
         var wrapper = await response.Content.ReadFromJsonAsync<UserWrapper>(cancellationToken: ct);
         return wrapper?.User ?? throw new InvalidOperationException("No user in response");
@@ -91,7 +91,7 @@ public class MemosClient
             Content = content,
             Visibility = visibility,
         };
-        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Post, Url("/api/v1/memos"), accessToken, body, ct2), ct);
+        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Post, Url("/api/memos"), accessToken, body, ct2), ct);
         await ThrowIfNotSuccessAsync(response, ct);
         var memo = await response.Content.ReadFromJsonAsync<Memo>(cancellationToken: ct);
         return memo ?? throw new InvalidOperationException("No memo in response");
@@ -99,7 +99,7 @@ public class MemosClient
 
     public async Task<Memo> GetMemoAsync(string accessToken, string name, CancellationToken ct = default)
     {
-        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Get, Url($"/api/v1/{name}"), accessToken, ct2), ct);
+        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Get, Url($"/api/{name}"), accessToken, ct2), ct);
         await ThrowIfNotSuccessAsync(response, ct);
         var wrapper = await response.Content.ReadFromJsonAsync<Memo>(cancellationToken: ct);
         return wrapper ?? throw new InvalidOperationException("No memo in response");
@@ -113,7 +113,7 @@ public class MemosClient
             Visibility = memo.Visibility,
             Pinned = memo.Pinned,
         };
-        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Patch, Url($"/api/v1/{memo.Name}"), accessToken, body, ct2), ct);
+        using var response = await RetryAsync(ct2 => SendWithAuthAsync(HttpMethod.Patch, Url($"/api/{memo.Name}?updateMask=content,visibility,pinned"), accessToken, body, ct2), ct);
         await ThrowIfNotSuccessAsync(response, ct);
         var wrapper = await response.Content.ReadFromJsonAsync<Memo>(cancellationToken: ct);
         return wrapper ?? throw new InvalidOperationException("No memo in response");
@@ -121,7 +121,7 @@ public class MemosClient
 
     public async Task<List<Memo>> ListMemosAsync(string accessToken, int pageSize = 10, string? filter = null, CancellationToken ct = default)
     {
-        var url = $"/api/v1/memos?pageSize={pageSize}";
+        var url = $"/api/memos?pageSize={pageSize}";
         if (!string.IsNullOrEmpty(filter))
         {
             url += $"&filter={Uri.EscapeDataString(filter)}";
@@ -141,7 +141,7 @@ public class MemosClient
             Type = contentType,
             Content = content
         };
-        using var response = await SendWithAuthContentAsync(HttpMethod.Post, Url("/api/v1/attachments"), accessToken, new AttachmentJsonContent(body), ct);
+        using var response = await SendWithAuthContentAsync(HttpMethod.Post, Url("/api/attachments"), accessToken, new AttachmentJsonContent(body), ct);
         await ThrowIfNotSuccessAsync(response, ct);
         var res = await response.Content.ReadFromJsonAsync<CreateAttachmentResponse>(cancellationToken: ct);
         return res ?? throw new InvalidOperationException("No attachment in response");

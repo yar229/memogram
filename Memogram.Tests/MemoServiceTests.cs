@@ -192,7 +192,7 @@ public class MemoServiceTests
         };
 
         var got = MemogramService.FormatContent(content, entities);
-        Assert.Equal("block:\n```\ncode block\n```\nend", got);
+        Assert.Equal("block:\n\n```\ncode block\n```\nend", got);
     }
 
     [Fact]
