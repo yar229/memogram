@@ -42,6 +42,28 @@ public class ConfigTests
     }
 
     [Fact]
+    public void TelegramConfig_Validate_NormalizesTemporaryMessage()
+    {
+        var config = new TelegramConfig
+        {
+            BotToken = "123:abc",
+            SearchReplyMessagesTrim = 200,
+            DoReplyToMessage = false,
+            Reactions = new TelegramConfig.ReactionsConfig(),
+            TemporaryMessage = new TelegramConfig.TemporaryMessageConfig
+            {
+                LifetimeSeconds = 0,
+                ButtonText = " ",
+            },
+        };
+
+        config.Validate();
+
+        Assert.Equal(TelegramConfig.TemporaryMessageConfig.DefaultLifetimeSeconds, config.TemporaryMessage.LifetimeSeconds);
+        Assert.Equal(TelegramConfig.TemporaryMessageConfig.DefaultButtonText, config.TemporaryMessage.ButtonText);
+    }
+
+    [Fact]
     public void LocalStorageConfig_Validate_SetsDefaultFilenameWhenEmpty()
     {
         var config = new LocalStorageConfig { Filename = "" };

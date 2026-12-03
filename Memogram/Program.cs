@@ -50,6 +50,7 @@ try
     builder.Services.AddSingleton<CallbackQueryHandler>();
     builder.Services.AddSingleton<TelegramService>();
     builder.Services.AddSingleton<MemoLinkCache>();
+    builder.Services.AddSingleton<PendingMemoCache>();
 
     builder.Services.ConfigureAndValidate<LocalStorageConfig>(builder.Configuration);
     builder.Services.AddSingleton<UserStoreService>();

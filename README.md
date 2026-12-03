@@ -14,4 +14,5 @@ Some functionality added:
 - serilog logging
 - memos and telegram http requests retries
 - WebAPI: healscheck enpoint /api/health
-- when telegram message edited changes applies to memo  
+- when telegram message edited changes applies to memo
+- temporary "Save to Memogram" prompt with an inline button; the memo is created only after the button is clicked, and the prompt lifetime is configurable via `Telegram:TemporaryMessage` (`Enabled`, `LifetimeSeconds`, `ButtonText`). Set `Enabled` to `false` to save messages immediately without a prompt.

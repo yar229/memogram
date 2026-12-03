@@ -17,6 +17,8 @@ public class TelegramConfig : IValidableConfig
 
     public TimeSpan CacheMessageForEditTime { get; set; } = TimeSpan.FromHours(1);
 
+    public TemporaryMessageConfig TemporaryMessage { get; set; } = new();
+
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(BotToken))
@@ -24,6 +26,9 @@ public class TelegramConfig : IValidableConfig
 
         if (string.IsNullOrWhiteSpace(BotProxyAddr))
             BotProxyAddr = "https://api.telegram.org";
+
+        TemporaryMessage ??= new();
+        TemporaryMessage.Normalize();
     }
 
 
@@ -34,5 +39,26 @@ public class TelegramConfig : IValidableConfig
         public string MemoEdited { get; set; } = "✍";
 
         public string MemoEditFailed { get; set; } = "🥴";
+    }
+
+    public class TemporaryMessageConfig
+    {
+        public const int DefaultLifetimeSeconds = 30;
+        public const string DefaultButtonText = "Сохранить";
+
+        public bool Enabled { get; set; } = true;
+
+        public int LifetimeSeconds { get; set; } = DefaultLifetimeSeconds;
+
+        public string ButtonText { get; set; } = DefaultButtonText;
+
+        public void Normalize()
+        {
+            if (LifetimeSeconds <= 0)
+                LifetimeSeconds = DefaultLifetimeSeconds;
+
+            if (string.IsNullOrWhiteSpace(ButtonText))
+                ButtonText = DefaultButtonText;
+        }
     }
 }

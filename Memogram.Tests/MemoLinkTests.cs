@@ -91,6 +91,7 @@ public class MemoLinkTests
         //store.SetUserAccessTokenAsync(42, "access-token").GetAwaiter().GetResult();
 
         var linkCache = new MemoLinkCache(new MemoryCache(new MemoryCacheOptions()), TgConfig());
+        var pendingCache = new PendingMemoCache(new MemoryCache(new MemoryCacheOptions()), TgConfig());
         var handler = new MessageHandler(
             new MyTelegramBotClient(new TelegramBotClientOptions("123:token"), new HttpClient(new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -100,6 +101,7 @@ public class MemoLinkTests
             new TelegramConfig { BotToken = "123:token", SearchReplyMessagesTrim = 200, DoReplyToMessage = false, Reactions = new TelegramConfig.ReactionsConfig() },
             new FileExtensionMimeTypeDetector(),
             linkCache,
+            pendingCache,
             NullLogger<MessageHandler>.Instance);
 
         return (handler, memosStub, linkCache, dataFile);
